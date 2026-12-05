@@ -1,0 +1,10 @@
+# Cloudflare Pages Redirects & Clean Routes
+# BALSONS Enterprise Multi-Portal Ecosystem V3.0
+
+/verify    /verify.html    200
+/directory /balsons-master-ecosystem-directory.html    200
+/launcher  /index.html    200
+
+# REPOTS compatibility: correct spelling routes to the existing folder (old links keep working)
+/reports   /BALSONS%20REPOTS%20PORTAL/index.html   302
+/reports/  /BALSONS%20REPOTS%20PORTAL/index.html   302
