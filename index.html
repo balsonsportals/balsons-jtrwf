@@ -4,956 +4,225 @@
   <meta charset="UTF-8">
   <script src="assets/js/balsons-config.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BALSONS Central Portal — Super Administrator Control Center</title>
+  <title>BALSONS JTRWF — Portals</title>
   <link rel="icon" type="image/png" href="assets/images/balsons-logo.png" />
   <link rel="stylesheet" href="beds.css">
   <style>
-    /* STRICT SUPPRESSION OF DEVELOPER BARS ACROSS PORTALS */
-    #sam-global-topbar,
-    .sam-gov-bar,
-    .sam-gov-policy,
-    #beds-enterprise-topbar,
-    .beds-enterprise-topbar {
-      display: none !important;
-      visibility: hidden !important;
-      height: 0 !important;
-      min-height: 0 !important;
-      overflow: hidden !important;
-      pointer-events: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
+    /* Suppress developer bars that older scripts may inject */
+    #sam-global-topbar, .sam-gov-bar, .sam-gov-policy, #beds-enterprise-topbar, .beds-enterprise-topbar {
+      display: none !important; height: 0 !important; overflow: hidden !important; pointer-events: none !important;
     }
 
     :root {
-      --super-navy: #0d1e27;
-      --super-teal: #102a35;
-      --super-teal-light: #163847;
-      --super-cyan: #0097a7;
-      --super-cyan-glow: rgba(0, 151, 167, 0.35);
-      --super-gold: #d97706;
-      --super-gold-light: #fef3c7;
-      --super-border: #e2e8f0;
-      --super-bg: #f8fafc;
-      --super-card: #ffffff;
-      --super-shadow: 0 4px 20px rgba(16, 42, 53, 0.06);
+      --lx-bg: #f6f8f9;
+      --lx-surface: #ffffff;
+      --lx-border: #e3e8eb;
+      --lx-text: #14262d;
+      --lx-muted: #63747b;
+      --lx-accent: #0a8a99;
+      --lx-accent-soft: rgba(10, 138, 153, 0.09);
+      --lx-shadow: 0 1px 2px rgba(16, 42, 53, 0.04), 0 6px 18px rgba(16, 42, 53, 0.05);
+      --lx-shadow-hover: 0 2px 4px rgba(16, 42, 53, 0.05), 0 14px 32px rgba(16, 42, 53, 0.10);
+      /* kept for the user console and modals */
+      --super-cyan: #0a8a99; --super-cyan-glow: rgba(10, 138, 153, 0.3); --super-teal: #102a35;
+      --super-border: var(--lx-border); --super-bg: var(--lx-bg); --super-card: var(--lx-surface); --super-shadow: var(--lx-shadow);
     }
-
     [data-theme="dark"] {
-      --super-navy: #060e13;
-      --super-teal: #08161c;
-      --super-teal-light: #0d222b;
-      --super-cyan: #00b4d8;
-      --super-cyan-glow: rgba(0, 180, 216, 0.35);
-      --super-gold: #fbbf24;
-      --super-gold-light: rgba(251, 191, 36, 0.15);
-      --super-border: #1e3a45;
-      --super-bg: #071015;
-      --super-card: #0d222b;
-      --super-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --lx-bg: #0b1418;
+      --lx-surface: #111e24;
+      --lx-border: #1f3139;
+      --lx-text: #e6eef1;
+      --lx-muted: #8fa3ab;
+      --lx-accent: #22b8c9;
+      --lx-accent-soft: rgba(34, 184, 201, 0.12);
+      --lx-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --lx-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.45);
+      --super-cyan: #22b8c9; --super-teal: #e6eef1;
     }
 
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
     body {
-      background-color: var(--super-bg);
-      color: var(--beds-text-primary, #1e293b);
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
+      background: var(--lx-bg); color: var(--lx-text); min-height: 100vh; display: flex; flex-direction: column;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes superFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* Top bar */
+    .lx-top {
+      position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px clamp(16px, 4vw, 40px); background: color-mix(in srgb, var(--lx-surface) 88%, transparent);
+      backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--lx-border);
+    }
+    .lx-brand { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; color: inherit; }
+    .lx-brand img { height: 34px; width: auto; display: block; }
+    .lx-brand-sep { width: 1px; height: 26px; background: var(--lx-border); }
+    .lx-brand-name { font-size: 13px; font-weight: 600; color: var(--lx-muted); white-space: nowrap; }
+    .lx-actions { display: flex; align-items: center; gap: 8px; }
+    .lx-chip {
+      display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--lx-border); background: var(--lx-surface); color: var(--lx-text);
+      font: 600 13px/1 inherit; font-family: inherit; cursor: pointer; text-decoration: none; transition: border-color .15s, background .15s;
+    }
+    .lx-chip:hover { border-color: var(--lx-accent); }
+    .lx-chip:focus-visible, .lx-tile:focus-visible, .lx-search input:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: 2px; }
+    .lx-icon-btn { width: 36px; padding: 0; justify-content: center; }
+    .lx-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+    .lx-dot.off { background: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,.15); }
+    .lx-status-text { font-size: 12.5px; color: var(--lx-muted); font-weight: 600; }
+    .lx-hide-sm { }
+    .lx-avatar {
+      width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+      background: var(--lx-accent-soft); color: var(--lx-accent);
+    }
+    .lx-menu-wrap { position: relative; }
+    .lx-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; padding: 6px; border-radius: 12px;
+      background: var(--lx-surface); border: 1px solid var(--lx-border); box-shadow: var(--lx-shadow-hover);
+    }
+    .lx-menu-wrap.open .lx-menu { display: block; }
+    .lx-menu-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--lx-border); margin-bottom: 4px; }
+    .lx-menu-head strong { display: block; font-size: 13.5px; }
+    .lx-menu-head span { font-size: 12px; color: var(--lx-muted); }
+    .lx-menu button {
+      width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 8px; background: none; color: var(--lx-text);
+      font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .lx-menu button:hover { background: var(--lx-accent-soft); }
+    .lx-menu button.danger { color: #dc2626; }
+
+    /* Main */
+    .lx-main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: clamp(28px, 6vh, 56px) clamp(16px, 4vw, 40px) 40px; }
+    .lx-hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+    .lx-hello h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em; }
+    .lx-hello p { margin: 6px 0 0; color: var(--lx-muted); font-size: 14px; }
+    .lx-search { position: relative; width: min(340px, 100%); }
+    .lx-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--lx-muted); pointer-events: none; }
+    .lx-search input {
+      width: 100%; height: 42px; padding: 0 44px 0 38px; border-radius: 12px; border: 1px solid var(--lx-border);
+      background: var(--lx-surface); color: var(--lx-text); font: inherit; font-size: 14px;
+    }
+    .lx-search kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+    .lx-search input:not(:placeholder-shown) + kbd { display: none; }
+    kbd {
+      font: 600 11px/1 ui-monospace, Consolas, monospace; color: var(--lx-muted); border: 1px solid var(--lx-border);
+      border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px; background: var(--lx-bg);
     }
 
-    /* KEYFRAME ANIMATIONS */
-    @keyframes superFadeIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .lx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .lx-tile {
+      position: relative; display: flex; flex-direction: column; gap: 14px; padding: 20px; min-height: 150px;
+      border-radius: 16px; border: 1px solid var(--lx-border); background: var(--lx-surface); box-shadow: var(--lx-shadow);
+      color: inherit; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      animation: superFadeIn .35s ease both; animation-delay: calc(var(--i, 0) * 35ms);
     }
+    .lx-tile:hover { transform: translateY(-3px); box-shadow: var(--lx-shadow-hover); border-color: color-mix(in srgb, var(--lx-accent) 45%, var(--lx-border)); }
+    .lx-tile-icon {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c);
+    }
+    .lx-tile h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+    .lx-tile p { margin: 4px 0 0; font-size: 13px; color: var(--lx-muted); line-height: 1.45; }
+    .lx-tile-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--lx-muted); }
+    .lx-tile-go { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--lx-accent); opacity: 0; transform: translateX(-4px); transition: all .18s ease; }
+    .lx-tile:hover .lx-tile-go, .lx-tile:focus-visible .lx-tile-go { opacity: 1; transform: none; }
+    .lx-tile kbd { position: absolute; top: 16px; right: 16px; }
+    .lx-badge {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: var(--lx-accent-soft); color: var(--lx-accent);
+    }
+    .lx-tile.lx-hidden { display: none; }
+    .lx-empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--lx-muted); border: 1px dashed var(--lx-border); border-radius: 16px; }
+    .lx-hint { margin-top: 22px; font-size: 12.5px; color: var(--lx-muted); display: flex; gap: 14px; flex-wrap: wrap; }
 
-    @keyframes ribbonEntrance {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    /* User console (Super Administrator) */
+    #superAdminUserConsole { margin-top: 8px; }
+    .lx-console-back { margin-bottom: 16px; }
 
-    @keyframes cardStagger {
-      from {
-        opacity: 0;
-        transform: translateY(20px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    /* Footer */
+    .lx-foot {
+      padding: 18px clamp(16px, 4vw, 40px); border-top: 1px solid var(--lx-border); color: var(--lx-muted); font-size: 12px;
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
+    .lx-foot em { color: var(--lx-accent); font-style: italic; }
 
-    @keyframes pulseGlow {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
-      }
-      50% {
-        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
-      }
-    }
-
-    @keyframes ambientShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    /* 1. MASTER EXECUTIVE HEADER */
-    header.exec-header {
-      background: var(--beds-bg-panel, #ffffff);
-      border-bottom: 1px solid var(--super-border);
-      padding: 12px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--super-shadow);
-      animation: superFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .header-brand img {
-      height: 38px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
-      transition: transform 0.25s ease;
-    }
-    .header-brand:hover img {
-      transform: scale(1.04);
-    }
-    .brand-text h1 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--beds-charcoal-heading, #102a35);
-      margin: 0;
-      line-height: 1.2;
-      letter-spacing: -0.2px;
-    }
-    .brand-text p {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--super-cyan);
-      margin: 1px 0 0 0;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-    .brand-slogan {
-      font-size: 10.5px;
-      font-style: italic;
-      color: var(--beds-text-muted, rgb(223, 35, 14));
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--super-bg);
-      border: 1px solid var(--super-border);
-      padding: 4px 8px;
-      border-radius: 9900px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--beds-text-secondary, #475569);
-      transition: all 0.2s ease;
-    }
-    .badge-pill:hover {
-      border-color: var(--super-cyan);
-    }
-    .online-indicator {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background: #10b981;
-      border-radius: 50%;
-      animation: pulseGlow 2s infinite ease-in-out;
-    }
-    .user-session-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0, 151, 167, 0.08);
-      border: 1px solid rgba(0, 151, 167, 0.25);
-      padding: 5px 12px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--super-cyan);
-    }
-    .btn-signout {
-      background: transparent;
-      border: 1px solid var(--super-border);
-      border-radius: 6px;
-      padding: 5px 12px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--beds-text-secondary, #475569);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .btn-signout:hover {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #b91c1c;
-      transform: translateY(-1px);
-    }
-
-    /* ═══ USER PILL DROPDOWN ════════════════════════════════════════ */
-    .user-pill-wrap { position: relative; display: inline-block; }
-    .user-pill { cursor: pointer; user-select: none; }
-    .user-pill-menu {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      min-width: 220px;
-      background: var(--super-card, #ffffff);
-      border: 1px solid var(--super-border, #e2e8f0);
-      border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(16,45,53,0.18);
-      z-index: 500;
-      padding: 6px;
-      animation: dropdownSlide 0.15s ease-out;
-    }
-    .user-pill-wrap.open .user-pill-menu { display: block; }
-    .user-pill-menu-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--beds-text-primary, #102d35);
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s;
-    }
-    .user-pill-menu-item:hover { background: rgba(0,151,178,0.08); }
-    .user-pill-menu-divider { height: 1px; background: var(--super-border, #e2e8f0); margin: 4px 0; }
-    .user-pill-menu-item.danger { color: #dc2626; }
-    .user-pill-menu-item.danger:hover { background: rgba(220,38,38,0.08); }
-
-    /* ═══ PORTAL SWITCHER DROPDOWN ══════════════════════════════════ */
-    .portal-switcher-wrap { position: relative; display: inline-block; }
-    .portal-switcher-btn {
-      background: var(--super-bg, #f8fafc);
-      border: 1px solid var(--super-border, #e2e8f0);
-      color: var(--beds-text-primary, #102d35);
-      padding: 6px 12px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: inherit;
-    }
-    .portal-switcher-menu {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      min-width: 230px;
-      background: var(--super-card, #ffffff);
-      border: 1px solid var(--super-border, #e2e8f0);
-      border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(16,45,53,0.18);
-      z-index: 500;
-      padding: 6px;
-      animation: dropdownSlide 0.15s ease-out;
-    }
-    .portal-switcher-wrap.open .portal-switcher-menu { display: block; }
-    .portal-switcher-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--beds-text-primary, #102d35);
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s;
-    }
-    .portal-switcher-item:hover { background: rgba(0,151,178,0.08); }
-    .portal-switcher-item.current { background: rgba(0,151,178,0.12); border-left: 3px solid #0097a7; }
-
-    /* KPI Card Standards */
-    .super-stat-card:hover, .card-panel:hover, .shortcut-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(16,45,53,0.08);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    /* 2. EXECUTIVE SUPER VIEW RIBBON (STUNNING ANIMATED) */
-    .super-view-ribbon {
-      background: linear-gradient(135deg, #0d1e27 0%, #102a35 45%, #163847 100%);
-      background-size: 200% 200%;
-      animation: ribbonEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) both, ambientShimmer 18s ease infinite;
-      color: #ffffff;
-      padding: 24px 32px;
-      border-bottom: 1px solid rgba(0, 151, 167, 0.3);
-      position: relative;
-      overflow: hidden;
-    }
-    .super-view-ribbon::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(0, 151, 167, 0.12) 0%, transparent 60%);
-      pointer-events: none;
-    }
-
-    .super-view-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 2;
-    }
-    .super-view-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .super-view-title h2 {
-      font-size: 21px;
-      font-weight: 800;
-      margin: 0;
-      color: #ffffff;
-      letter-spacing: 0.2px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .super-view-title p {
-      font-size: 12.5px;
-      color: #94a3b8;
-      margin: 4px 0 0 0;
-    }
-    .super-view-tag {
-      background: rgba(0, 151, 167, 0.25);
-      border: 1px solid rgba(0, 151, 167, 0.5);
-      color: #38bdf8;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 14px;
-      border-radius: 9999px;
-      letter-spacing: 0.4px;
-      box-shadow: 0 0 12px rgba(0, 151, 167, 0.25);
-    }
-    .super-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-    .super-stat-card {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 16px 20px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-      overflow: hidden;
-    }
-    .super-stat-card:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(0, 180, 216, 0.45);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-    .stat-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stat-value {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.2px;
-    }
-    .stat-sub {
-      font-size: 11.5px;
-      color: #38bdf8;
-      margin-top: 4px;
-      font-weight: 600;
-    }
-
-    /* 3. MAIN WORKSPACE CONTENT */
-    main.workspace-main {
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 32px 56px;
-      box-sizing: border-box;
-      flex: 1;
-    }
-
-    /* Toolbar */
-    .workspace-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-    .search-box-wrap {
-      position: relative;
-      flex: 1;
-      max-width: 480px;
-      min-width: 280px;
-    }
-    .search-box-wrap input {
-      width: 100%;
-      padding: 11px 16px 11px 40px;
-      border-radius: 8px;
-      border: 1px solid var(--super-border);
-      background: var(--beds-bg-panel, #ffffff);
-      color: var(--beds-text-primary, #1e293b);
-      font-size: 13px;
-      outline: none;
-      box-sizing: border-box;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-    }
-    .search-box-wrap input:focus {
-      border-color: var(--super-cyan);
-      box-shadow: 0 0 0 3px var(--super-cyan-glow);
-    }
-    .search-box-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      color: #94a3b8;
-      pointer-events: none;
-    }
-    .filter-tabs-wrap {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .filter-btn {
-      background: var(--beds-bg-panel, #ffffff);
-      border: 1px solid var(--super-border);
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--beds-text-secondary, #475569);
-      cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .filter-btn:hover {
-      background: var(--super-bg);
-      color: var(--super-teal);
-      border-color: var(--super-cyan);
-    }
-    .filter-btn.active {
-      background: var(--super-cyan);
-      border-color: var(--super-cyan);
-      color: #ffffff;
-      box-shadow: 0 2px 8px var(--super-cyan-glow);
-    }
-
-    /* Section Headings */
-    .section-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      margin-top: 10px;
-    }
-    .section-header-row h3 {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--beds-charcoal-heading, #102a35);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .section-header-row span {
-      font-size: 12px;
-      color: var(--beds-text-muted, #64748b);
-      font-weight: 500;
-    }
-
-    /* Quick Shortcuts Strip */
-    .quick-shortcuts-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 32px;
-    }
-    .shortcut-card {
-      background: var(--beds-bg-panel, #ffffff);
-      border: 1px solid var(--super-border);
-      border-radius: 10px;
-      padding: 13px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: inherit;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-    .shortcut-card:hover {
-      border-color: var(--super-cyan);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 18px rgba(0, 151, 167, 0.12);
-    }
-    .shortcut-icon {
-      font-size: 24px;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.08));
-    }
-    .shortcut-info .shortcut-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--beds-charcoal-heading, #102a35);
-    }
-    .shortcut-info .shortcut-tag {
-      font-size: 11px;
-      color: var(--beds-text-muted, #64748b);
-      margin-top: 2px;
-      font-weight: 500;
-    }
-
-    /* 4. SMART PORTAL DIRECTORY GRID (STUNNING ANIMATED) */
-    .portal-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .clean-portal-card {
-      background: var(--beds-bg-panel, #ffffff);
-      border: 1px solid var(--super-border);
-      border-radius: 14px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--super-shadow);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-      animation: cardStagger 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .clean-portal-card:hover {
-      border-color: var(--super-cyan);
-      transform: translateY(-6px) scale(1.008);
-      box-shadow: 0 20px 38px -12px rgba(0, 151, 167, 0.22), 0 0 0 1px rgba(0, 151, 167, 0.35);
-    }
-
-    .card-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-    }
-    .card-title-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .card-icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: rgba(0, 151, 167, 0.08);
-      border: 1px solid rgba(0, 151, 167, 0.15);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      transition: transform 0.25s ease;
-    }
-    .clean-portal-card:hover .card-icon-box {
-      transform: scale(1.1) rotate(2deg);
-      background: rgba(0, 151, 167, 0.15);
-    }
-    .card-title-text h4 {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--beds-charcoal-heading, #102a35);
-      margin: 0;
-      line-height: 1.25;
-    }
-    .card-title-text .card-domain-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--super-cyan);
-      display: inline-block;
-      margin-top: 2px;
-      letter-spacing: 0.3px;
-    }
-
-    .operational-pill {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      letter-spacing: 0.5px;
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .operational-pill::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      background: #10b981;
-      border-radius: 50%;
-      animation: pulseGlow 1.8s infinite;
-    }
-
-    /* PERSONNEL MATRIX BOX (Admin, Area Mgr, Max 3 Supervisors) */
-    .personnel-matrix-box {
-      background: var(--super-bg);
-      border: 1px solid var(--super-border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      margin-top: 8px;
-      margin-bottom: 18px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      transition: background 0.2s ease;
-    }
-    .clean-portal-card:hover .personnel-matrix-box {
-      background: rgba(0, 151, 167, 0.03);
-    }
-    .personnel-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 12px;
-    }
-    .tier-badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      flex-shrink: 0;
-      width: 76px;
-      text-align: center;
-    }
-    .tier-admin {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-    }
-    .tier-area {
-      background: #e0f2fe;
-      color: #075985;
-      border: 1px solid #bae6fd;
-    }
-    .personnel-details {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .personnel-name {
-      font-weight: 700;
-      color: var(--beds-text-primary, #1e293b);
-      font-size: 12.5px;
-    }
-    .personnel-desig {
-      font-size: 11px;
-      color: var(--beds-text-muted, #64748b);
-    }
-
-    .supervisors-container {
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--super-border);
-    }
-    .supervisors-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--beds-text-secondary, #475569);
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .supervisors-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .sup-chip {
-      background: var(--beds-bg-panel, #ffffff);
-      border: 1px solid var(--super-border);
-      border-radius: 5px;
-      padding: 3px 8px;
-      font-size: 10.5px;
-      font-weight: 600;
-      color: #334155;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-      transition: all 0.2s ease;
-    }
-    .sup-chip:hover {
-      border-color: var(--super-cyan);
-      transform: translateY(-1px);
-    }
-    .sup-chip span.dot {
-      width: 5px;
-      height: 5px;
-      background: #0ea5e9;
-      border-radius: 50%;
-    }
-
-    /* Action Buttons */
-    .card-actions-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    /* Buttons used by the user console and modals */
     .btn-portal-primary {
-      flex: 1;
-      background: linear-gradient(135deg, #102a35 0%, #163847 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: center;
-      text-decoration: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 2px 6px rgba(16, 42, 53, 0.15);
+      background: var(--lx-accent); color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; font-weight: 700;
+      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit;
     }
-    .btn-portal-primary span.arrow {
-      transition: transform 0.2s ease;
+    .btn-portal-primary:hover { filter: brightness(1.08); }
+    .btn-signout {
+      background: var(--lx-surface); color: var(--lx-text); border: 1px solid var(--lx-border); border-radius: 8px; padding: 8px 14px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
     }
-    .btn-portal-primary:hover {
-      background: linear-gradient(135deg, #163847 0%, #0097a7 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(0, 151, 167, 0.3);
-    }
-    .btn-portal-primary:hover span.arrow {
-      transform: translateX(3px);
-    }
-    .btn-portal-secondary {
-      background: var(--super-bg);
-      border: 1px solid var(--super-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--beds-text-secondary, #475569);
-      text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-    .btn-portal-secondary:hover {
-      background: #e2e8f0;
-      border-color: #cbd5e1;
-      color: #0f172a;
-    }
-    .btn-fav {
-      background: transparent;
-      border: 1px solid var(--super-border);
-      border-radius: 8px;
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: #94a3b8;
-      font-size: 16px;
-      transition: all 0.2s ease;
-    }
-    .btn-fav.active, .btn-fav:hover {
-      color: #eab308;
-      border-color: #fde047;
-      background: #fefce8;
-      transform: scale(1.08);
-    }
+    .btn-signout:hover { border-color: var(--lx-accent); }
 
-    /* 5. MASTER FOOTER */
-    footer.exec-footer {
-      background: var(--beds-bg-panel, #ffffff);
-      border-top: 1px solid var(--super-border);
-      padding: 24px 32px;
-      font-size: 12px;
-      color: var(--beds-text-muted, #64748b);
-      text-align: center;
-      margin-top: auto;
+    @media (max-width: 640px) {
+      .lx-brand-sep, .lx-brand-name, .lx-hide-sm { display: none; }
+      .lx-tile kbd, .lx-hint { display: none; }
+      .lx-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .lx-tile { padding: 16px; min-height: 0; }
+      .lx-tile p { display: none; }
+      .lx-search { width: 100%; }
+      .lx-search kbd { display: none; }
     }
-    footer.exec-footer strong {
-      color: var(--beds-text-primary, #1e293b);
-    }
+    @media (prefers-reduced-motion: reduce) { .lx-tile { animation: none; transition: none; } }
   </style>
 </head>
 <body>
 
-  <!-- 1. MASTER EXECUTIVE HEADER -->
-  <header class="exec-header">
-    <div class="header-brand">
-      <img src="assets/images/balsons-logo.png" alt="BALSONS Logo">
-      <div class="brand-text">
-        <h2 style="font-size: 20px; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; margin: 0;">BALSONS ENTERPRISE ECOSYSTEM V3.0</h2>
-        <p>👑 Super Administrator Control Center &bull; Selected Architecture: Private GitHub &bull; Cloudflare Pages &bull; Google Apps Script &bull; Google Sheets &bull; Google Drive &bull; Central Sync Hub &bull; IndexedDB</p>
-        <div class="brand-slogan">“Difficult We Do Easily, Impossible Takes Little Time...!”</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <span class="badge-pill">📍 JTRWF PROJECT • Odisha</span>
-      <span class="badge-pill">
-        <span class="online-indicator"></span>Online
+  <header class="lx-top">
+    <a class="lx-brand" href="index.html" title="BALSONS portals">
+      <img src="assets/images/balsons-logo.png" alt="BALSONS">
+      <span class="lx-brand-sep"></span>
+      <span class="lx-brand-name">JTRWF Project Portals</span>
+    </a>
+    <div class="lx-actions">
+      <span class="lx-chip lx-hide-sm" style="cursor:default" title="Connection status">
+        <span class="lx-dot" id="lxNetDot"></span><span class="lx-status-text" id="lxNetText">Online</span>
       </span>
-      <!-- Portal Switcher Dropdown -->
-      <div class="portal-switcher-wrap" id="portalSwitcherWrap">
-        <button class="portal-switcher-btn" type="button" onclick="document.getElementById('portalSwitcherWrap').classList.toggle('open')">
-          🚀 Portals <span style="font-size:10px;">▾</span>
+      <button class="lx-chip lx-icon-btn" id="themeBtn" type="button" onclick="toggleTheme()" title="Switch light / dark" aria-label="Switch light or dark theme"></button>
+      <div class="lx-menu-wrap" id="userPillWrap">
+        <button class="lx-chip" id="headerUserBadge" type="button" aria-haspopup="true" onclick="document.getElementById('userPillWrap').classList.toggle('open')">
+          <span class="lx-avatar" id="lxAvatar">?</span><span class="lx-hide-sm" id="lxUserShort">Sign in</span>
         </button>
-        <div class="portal-switcher-menu">
-          <a class="portal-switcher-item current" href="index.html">🏢 Enterprise Launcher</a>
-          <a class="portal-switcher-item" href="BALSONS GATE ENTRY MANAGER/frontend/index.html">🚪 Gate Entry Manager</a>
-          <a class="portal-switcher-item" href="BALSONS HR MANAGER/frontend/index.html">👥 HR &amp; Payroll Manager</a>
-          <a class="portal-switcher-item" href="BALSONS OPERATIONS MANAGER/index.html">🏗️ Operations Manager</a>
-          <a class="portal-switcher-item" href="BALSONS PURCHASE MANAGER/index.html">🛒 Purchase Manager</a>
-          <a class="portal-switcher-item" href="BALSONS SAFETY MANAGER/frontend/index.html">🦺 Safety Manager</a>
-          <a class="portal-switcher-item" href="BALSONS STORE MANAGER/frontend/index.html">📦 Store Manager</a>
-          <a class="portal-switcher-item" href="BALSONS REPOTS PORTAL/index.html">📊 Central Sync Hub &amp; Reports</a>
-          <a class="portal-switcher-item" href="https://drive.google.com/drive/folders/{{folder:ROOT}}" target="_blank">📁 Google Drive Master Storage (87 Folders) ↗</a>
-        </div>
-      </div>
-
-      <button class="badge-pill" id="themeBtn" onclick="toggleTheme()" style="cursor: pointer;" title="Toggle Light/Dark Theme">
-        🌙 Dark
-      </button>
-
-      <!-- User Pill Wrap with Dropdown -->
-      <div class="user-pill-wrap" id="userPillWrap">
-        <div id="headerUserBadge" class="user-session-chip user-pill" onclick="document.getElementById('userPillWrap').classList.toggle('open')">
-          👤 <strong>Not signed in</strong> <span style="font-size:10px; margin-left:2px;">▾</span>
-        </div>
-        <div class="user-pill-menu">
-          <div class="user-pill-menu-item">👑 <span id="menuUserFullName">Not signed in</span></div>
-          <div class="user-pill-menu-divider"></div>
-          <div class="user-pill-menu-item danger" onclick="handleLauncherSignOut()">🔓 Sign Out</div>
+        <div class="lx-menu" role="menu">
+          <div class="lx-menu-head"><strong id="menuUserFullName">Not signed in</strong><span id="menuUserRole"></span></div>
+          <button type="button" id="lxManageUsersBtn" style="display:none" onclick="switchSuperAdminView('users')">Manage users</button>
+          <button type="button" class="danger" onclick="handleLauncherSignOut()">Sign out</button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- 2. EXECUTIVE SUPER VIEW RIBBON -->
-  <section class="super-view-ribbon">
-    <div class="super-view-container">
-      <div class="super-view-header">
-        <div class="super-view-title">
-          <h2><span>⚡</span> Central Enterprise Super View</h2>
-          <p>Real-time operational status, key personnel matrix, and unified portal governance across all active divisions.</p>
+  <main class="lx-main">
+
+    <section id="lxPortalsView">
+      <div class="lx-hello">
+        <div>
+          <h1 id="lxGreeting">Welcome</h1>
+          <p id="lxSubline">Choose a portal to continue.</p>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#34d399; font-size:11.5px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px;">
-            <span style="width:8px; height:8px; background:#10b981; border-radius:50%; box-shadow:0 0 8px #10b981;"></span>
-            LIVE ENVIRONMENT ACTIVE
-          </span>
-          <span class="super-view-tag"> BALSONS JTRWF PROJECT </span>
-        </div>
+        <label class="lx-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="portalSearch" placeholder="Find a portal" autocomplete="off" aria-label="Find a portal">
+          <kbd>/</kbd>
+        </label>
       </div>
 
-      <!-- LIVE ENTERPRISE TELEMETRY GRID -->
-      <div class="super-stats-grid">
-        <div class="super-stat-card">
-          <div class="stat-label"><span>🌐</span> Portal Ecosystem</div>
-          <div class="stat-value">6 / 6 Operational</div>
-          <div class="stat-sub">Gate, Store, Safety, HR, Ops, Purchase</div>
-        </div>
-        <div class="super-stat-card">
-          <div class="stat-label"><span>☁️</span> Google Drive Cloud Vault</div>
-          <div class="stat-value">87 Master Folders</div>
-          <div class="stat-sub"><a href="https://drive.google.com/drive/folders/{{folder:ROOT}}" target="_blank" style="color:#38bdf8; text-decoration:none;">Root: 1p56Z_7_yHC5St... ↗</a></div>
-        </div>
-        <div class="super-stat-card">
-          <div class="stat-label"><span>📊</span> Cloud Sheet DBs</div>
-          <div class="stat-value">6 Dedicated Workbooks</div>
-          <div class="stat-sub">Strict System-Boundary Segregation</div>
-        </div>
-        <div class="super-stat-card">
-          <div class="stat-label"><span>⚡</span> Apps Script Gateways</div>
-          <div class="stat-value">Production v1.2 Active</div>
-          <div class="stat-sub">Bi-Directional JSON & REST Endpoints</div>
-        </div>
+      <div class="lx-grid" id="portalGrid" aria-label="Portals"></div>
+
+      <div class="lx-hint" id="lxHint">
+        <span><kbd>1</kbd>–<kbd>8</kbd> open a portal</span>
+        <span><kbd>/</kbd> search</span>
+        <span><kbd>Enter</kbd> open the first match</span>
       </div>
+    </section>
 
-      
-    </div>
-  </section>
-
-  <!-- 3. MAIN WORKSPACE CONTENT -->
-  <main class="workspace-main">
-
-    <!-- Master View Switcher (Super Admin Exclusive) -->
-    <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid var(--super-border); padding-bottom: 12px; flex-wrap: wrap;">
-      <button id="viewTabPortals" class="filter-btn active" style="font-size: 13.5px; padding: 10px 22px; font-weight: 800; border-radius: 8px; cursor: pointer;" onclick="switchSuperAdminView('portals')">
-        🏢 Portal Workspaces (Super Admin Access)
-      </button>
-      <button id="viewTabUsers" class="filter-btn" style="font-size: 13.5px; padding: 10px 22px; font-weight: 800; border-radius: 8px; cursor: pointer;" onclick="switchSuperAdminView('users')">
-        👑 User &amp; Credential Management Console
-      </button>
-    </div>
-
-    <!-- ═══ USER & CREDENTIAL MANAGEMENT CONSOLE (SUPER ADMIN EXCLUSIVE) ═══ -->
+    <section id="lxConsoleView" style="display:none">
+      <button type="button" class="btn-signout lx-console-back" onclick="switchSuperAdminView('portals')">&larr; Back to portals</button>
     <div id="superAdminUserConsole" style="display: none; margin-bottom: 40px; animation: superFadeIn 0.3s ease;">
       <div style="background: var(--super-card, #ffffff); border: 1px solid var(--super-border, #e2e8f0); border-radius: 16px; padding: 24px; box-shadow: var(--super-shadow);">
         
@@ -981,12 +250,12 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px;">
           <div style="background: var(--super-bg, #f8fafc); border: 1px solid var(--super-border, #e2e8f0); border-radius: 10px; padding: 14px;">
             <div style="font-size: 11px; font-weight: 700; color: var(--beds-text-muted, #64748b); text-transform: uppercase;">Total Accounts</div>
-            <div id="statTotalUsers" style="font-size: 24px; font-weight: 800; color: var(--super-cyan, #0097a7); margin-top: 4px;">14</div>
+            <div id="statTotalUsers" style="font-size: 24px; font-weight: 800; color: var(--super-cyan, #0097a7); margin-top: 4px;">—</div>
             <div style="font-size: 10.5px; color: var(--beds-text-secondary, #475569);">Ecosystem user directory</div>
           </div>
           <div style="background: var(--super-bg, #f8fafc); border: 1px solid var(--super-border, #e2e8f0); border-radius: 10px; padding: 14px;">
             <div style="font-size: 11px; font-weight: 700; color: var(--beds-text-muted, #64748b); text-transform: uppercase;">Active Users</div>
-            <div id="statActiveUsers" style="font-size: 24px; font-weight: 800; color: #10b981; margin-top: 4px;">14</div>
+            <div id="statActiveUsers" style="font-size: 24px; font-weight: 800; color: #10b981; margin-top: 4px;">—</div>
             <div style="font-size: 10.5px; color: var(--beds-text-secondary, #475569);">Authorized site personnel</div>
           </div>
           <div style="background: var(--super-bg, #f8fafc); border: 1px solid var(--super-border, #e2e8f0); border-radius: 10px; padding: 14px;">
@@ -1043,695 +312,186 @@
 
       </div>
     </div>
-
-
-    <!-- Search & Filter Toolbar -->
-    <div class="workspace-toolbar">
-      <div class="search-box-wrap">
-        <span class="search-box-icon">🔍</span>
-        <input type="text" id="portalSearch" placeholder="Search portals by name, keyword, admin or supervisor..." oninput="filterPortals()">
-      </div>
-      <div class="filter-tabs-wrap">
-        <button class="filter-btn active" onclick="setCategory('all', this)">All Workspaces (8)</button>
-        <button class="filter-btn" onclick="setCategory('operations', this)">Operations & Rigging</button>
-        <button class="filter-btn" onclick="setCategory('safety', this)">HSE & Access Control</button>
-        <button class="filter-btn" onclick="setCategory('admin', this)">Commercial & HR</button>
-      </div>
-    </div>
-
-    <!-- Quick Shortcuts Row -->
-    <div class="section-header-row">
-      <h3><span>⚡</span> Quick Launch Shortcuts</h3>
-      <span>Frequently Accessed Workspaces</span>
-    </div>
-    <div class="quick-shortcuts-row">
-      <a href="BALSONS GATE ENTRY MANAGER/frontend/index.html" class="shortcut-card">
-        <span class="shortcut-icon">🚧</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Gate Entry & Site Access</div>
-          <div class="shortcut-tag">Turnstiles & Material Clearance</div>
-        </div>
-      </a>
-      <a href="BALSONS STORE MANAGER/frontend/index.html" class="shortcut-card">
-        <span class="shortcut-icon">📦</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Store & Rigging Tools</div>
-          <div class="shortcut-tag">Tool Master & Lifting Tackles</div>
-        </div>
-      </a>
-      <a href="BALSONS SAFETY MANAGER/frontend/index.html" class="shortcut-card">
-        <span class="shortcut-icon">🦺</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Safety & PTW Manager</div>
-          <div class="shortcut-tag">Permit-to-Work & HSE Audits</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="quick-shortcuts-row">
-      <a href="BALSONS HR MANAGER/frontend/index.html" class="shortcut-card">
-        <span class="shortcut-icon">👥</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">HR &amp; Payroll Manager</div>
-          <div class="shortcut-tag">Biometric Attendance &amp; Wages</div>
-        </div>
-      </a>
-      <a href="BALSONS PURCHASE MANAGER/index.html" class="shortcut-card">
-        <span class="shortcut-icon">🛒</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Purchase Manager</div>
-          <div class="shortcut-tag">Commercial Procurement &amp; POs</div>
-        </div>
-      </a>
-      <a href="BALSONS OPERATIONS MANAGER/index.html" class="shortcut-card">
-        <span class="shortcut-icon">🏗️</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Operations Manager</div>
-          <div class="shortcut-tag">Heavy Lifting &amp; Erection Bays</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="quick-shortcuts-row">
-      <a href="https://drive.google.com/drive/folders/{{folder:ROOT}}" target="_blank" class="shortcut-card" style="border-left: 3px solid #38bdf8;">
-        <span class="shortcut-icon">📁</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Google Drive Master Storage</div>
-          <div class="shortcut-tag">87 Master Folders · Root Storage Hub ↗</div>
-        </div>
-      </a>
-      <a href="BALSONS REPOTS PORTAL/index.html" class="shortcut-card" style="border-left: 3px solid #10b981;">
-        <span class="shortcut-icon">📊</span>
-        <div class="shortcut-info">
-          <div class="shortcut-title">Central Sync Hub &amp; Reports</div>
-          <div class="shortcut-tag">Cross-Portal Analytics &amp; Audit Dossier</div>
-        </div>
-      </a>
-    </div>
-
-    <!-- Portal Cards Grid -->
-    <div class="section-header-row">
-      <h3><span>🏢</span> Enterprise Application Directory</h3>
-      <span id="portalCountText">Showing 9 of 9 applications</span>
-    </div>
-
-    <div class="portal-cards-grid" id="portalGrid">
-
-      <!-- 1. GATE ENTRY & SITE ACCESS -->
-      <div class="clean-portal-card" style="--i: 0;" data-portal-id="gate_entry" data-category="safety" data-title="Gate Entry Site Access Visitor Vehicle Muster Clearance RGP NRGP Bikash Mohapatra Pradeep Nayak Manoj Das Subhashree Jena">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">🚧</div>
-            <div class="card-title-text">
-              <h4>Gate Entry & Site Access</h4>
-              <span class="card-domain-tag">Site Logistics & Clearance</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Bikash Mohapatra</span>
-              <span class="personnel-desig">(Gate In-Charge)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Pradeep Nayak (Main Gate)</span>
-              <span class="sup-chip"><span class="dot"></span>Manoj Das (Turnstiles)</span>
-              <span class="sup-chip"><span class="dot"></span>Subhashree Jena (Material)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS GATE ENTRY MANAGER/frontend/index.html" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <a href="BALSONS GATE ENTRY MANAGER/frontend/index.html#gate-dossier-360" class="btn-portal-secondary" title="View 360 Dossier">
-            Dossier 360
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 2. STORE & INVENTORY MANAGER -->
-      <div class="clean-portal-card" style="--i: 1;" data-portal-id="store_tools" data-category="operations" data-title="Store Inventory Tools Rigging Lifting Tackles Form 11 Gagan Bihari Das Ashok Mohanty Kailash Sahu Bijay Barik">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">📦</div>
-            <div class="card-title-text">
-              <h4>Store & Inventory Manager</h4>
-              <span class="card-domain-tag">Rigging Tool Master & Tackles</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Gagan Bihari Das</span>
-              <span class="personnel-desig">(Store In-Charge)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Ashok Mohanty (Rigging)</span>
-              <span class="sup-chip"><span class="dot"></span>Kailash Sahu (Yard Tools)</span>
-              <span class="sup-chip"><span class="dot"></span>Bijay Barik (Issue & Return)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS STORE MANAGER/frontend/index.html" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <a href="BALSONS STORE MANAGER/frontend/index.html#store-dossier-360" class="btn-portal-secondary" title="View 360 Dossier">
-            Dossier 360
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 3. SAFETY & PTW MANAGER -->
-      <div class="clean-portal-card" style="--i: 2;" data-portal-id="safety_ptw" data-category="safety" data-title="Safety PTW Permit Work JSA HSE Compliance Gajendra Rao Dilip Rout Niranjan Sahu Rakesh Panda">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">🦺</div>
-            <div class="card-title-text">
-              <h4>Safety & PTW Manager</h4>
-              <span class="card-domain-tag">HSE Permits & Rigging Safety</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Gajendra Rao</span>
-              <span class="personnel-desig">(HSE Lead)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Dilip Rout (Bay-3 Safety)</span>
-              <span class="sup-chip"><span class="dot"></span>Niranjan Sahu (Height HSE)</span>
-              <span class="sup-chip"><span class="dot"></span>Rakesh Panda (Permits)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS SAFETY MANAGER/frontend/index.html" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <a href="BALSONS SAFETY MANAGER/frontend/index.html#view-dossier-360" class="btn-portal-secondary" title="View 360 Dossier">
-            Dossier 360
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 4. HR & PAYROLL MANAGER -->
-      <div class="clean-portal-card" style="--i: 3;" data-portal-id="hr_payroll" data-category="admin" data-title="HR Payroll Employee Attendance Wages Biometrics Priyanka Senapati Rashmi Ranjan Alok Patra Snehalata Mishra">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">👥</div>
-            <div class="card-title-text">
-              <h4>HR & Payroll Manager</h4>
-              <span class="card-domain-tag">Workforce & Dual-Wage Payroll</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Priyanka Senapati</span>
-              <span class="personnel-desig">(HR Manager)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Rashmi Ranjan (Timekeeping)</span>
-              <span class="sup-chip"><span class="dot"></span>Alok Patra (Daily Crew)</span>
-              <span class="sup-chip"><span class="dot"></span>Snehalata Mishra (Statutory)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS HR MANAGER/frontend/index.html" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <a href="BALSONS HR MANAGER/frontend/register.html" target="_blank" class="btn-portal-secondary" title="Employee Self-Registration Portal">
-            Self-Register
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 5. OPERATIONS & HEAVY LIFT PORTAL -->
-      <div class="clean-portal-card" style="--i: 4;" data-portal-id="operations" data-category="operations" data-title="Operations Heavy Lift Crane SPMT Erection Haulage Satish Chandra Ashok Mohanty Dilip Rout Suresh Behera Kartik Nayak">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">🏗️</div>
-            <div class="card-title-text">
-              <h4>Operations & Heavy Lift Portal</h4>
-              <span class="card-domain-tag">Crane Logistics & Heavy Erection</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Management Director)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Ashok Mohanty</span>
-              <span class="personnel-desig">(HOD Heavy Rigging)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Dilip Rout (Bay-3 Cranes)</span>
-              <span class="sup-chip"><span class="dot"></span>Suresh Behera (SPMT Haulage)</span>
-              <span class="sup-chip"><span class="dot"></span>Kartik Nayak (Rigging Lead)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS OPERATIONS MANAGER/" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 6. PURCHASE & PROCUREMENT MANAGER -->
-      <div class="clean-portal-card" style="--i: 5;" data-portal-id="purchase" data-category="admin" data-title="Purchase Procurement Vendor RFQ GRN Commercial Gagan Bihari Das Sanjay Verma Amit Pradhan Pravat Rout">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">🛒</div>
-            <div class="card-title-text">
-              <h4>Purchase & Procurement Manager</h4>
-              <span class="card-domain-tag">Vendor RFQ & Commercial GRN</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Gagan Bihari Das</span>
-              <span class="personnel-desig">(Commercial In-Charge)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Sanjay Verma (Commercial)</span>
-              <span class="sup-chip"><span class="dot"></span>Amit Pradhan (Vendor Sourcing)</span>
-              <span class="sup-chip"><span class="dot"></span>Pravat Rout (Material Audit)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS PURCHASE MANAGER/" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 7. CENTRAL SYNC HUB & REPORTS -->
-      <div class="clean-portal-card" style="--i: 6;" data-portal-id="sync_reports" data-category="admin" data-title="Central Sync Hub Reporting Cross-Portal Analytics Audit Prashant Mohanty Gajendra Rao Priyanka Senapati Gagan Bihari Das">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">📊</div>
-            <div class="card-title-text">
-              <h4>Central Sync Hub & Reports</h4>
-              <span class="card-domain-tag">Cross-Portal Analytics & Audit</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Prashant Mohanty</span>
-              <span class="personnel-desig">(Executive Super Admin)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Gajendra Rao (Safety Data)</span>
-              <span class="sup-chip"><span class="dot"></span>Priyanka Senapati (Manpower)</span>
-              <span class="sup-chip"><span class="dot"></span>Gagan Bihari Das (Assets)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="BALSONS REPOTS PORTAL/" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 8. GOOGLE DRIVE MASTER STORAGE HUB -->
-      <div class="clean-portal-card" style="--i: 7;" data-portal-id="document_hub" data-category="admin" data-title="Google Drive Document Hub Vault 87 Folders Reports Gate Pass Challan PO Vouchers Storage Prashant Muley Satish Chandra">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">📁</div>
-            <div class="card-title-text">
-              <h4>Master Document Hub &amp; Cloud Vault</h4>
-              <span class="card-domain-tag">Google Drive Master Storage · 87 Folders</span>
-            </div>
-          </div>
-          <span class="operational-pill" style="background:rgba(16,185,129,0.15); color:#10b981; border:1px solid #10b981;">LIVE CLOUD</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Super Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Prashant Muley</span>
-              <span class="personnel-desig">(Super Administrator)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Project Director</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">📂 Master Storage Vaults (87 Folders):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>01_GATE_ENTRY (12)</span>
-              <span class="sup-chip"><span class="dot"></span>02_STORE (16)</span>
-              <span class="sup-chip"><span class="dot"></span>03_SAFETY (14)</span>
-              <span class="sup-chip"><span class="dot"></span>04_HR (13)</span>
-              <span class="sup-chip"><span class="dot"></span>05_OPS (15)</span>
-              <span class="sup-chip"><span class="dot"></span>06_PURCHASE (13)</span>
-              <span class="sup-chip"><span class="dot"></span>07_REPORTS (4)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="https://drive.google.com/drive/folders/{{folder:ROOT}}" target="_blank" class="btn-portal-primary portal-launch-btn">
-            Open Drive Vault <span class="arrow">↗</span>
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-      <!-- 9. SITE EXPENSE & IMPREST MANAGER -->
-      <div class="clean-portal-card" style="--i: 7;" data-portal-id="expenses" data-category="admin" data-title="Site Expense Imprest Petty Cash Fuel Diesel Vouchers Reconciliation Bikash Mohapatra Dilip Rout Kailash Sahu Rashmi Ranjan">
-        <div class="card-top-row">
-          <div class="card-title-group">
-            <div class="card-icon-box">💳</div>
-            <div class="card-title-text">
-              <h4>Site Expense & Imprest Manager</h4>
-              <span class="card-domain-tag">Site Imprest Cash & Diesel Logs</span>
-            </div>
-          </div>
-          <span class="operational-pill">AVAILABLE</span>
-        </div>
-
-        <div class="personnel-matrix-box">
-          <div class="personnel-row">
-            <span class="tier-badge tier-admin">👑 Admin</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Bikash Mohapatra</span>
-              <span class="personnel-desig">(Site Accounts)</span>
-            </div>
-          </div>
-          <div class="personnel-row">
-            <span class="tier-badge tier-area">🏛️ Area Mgr</span>
-            <div class="personnel-details">
-              <span class="personnel-name">Satish Chandra</span>
-              <span class="personnel-desig">(Project Directorate)</span>
-            </div>
-          </div>
-          <div class="supervisors-container">
-            <div class="supervisors-label">👷 Shift Supervisors (Max 3):</div>
-            <div class="supervisors-chips">
-              <span class="sup-chip"><span class="dot"></span>Dilip Rout (Fuel Logistics)</span>
-              <span class="sup-chip"><span class="dot"></span>Kailash Sahu (Consumables)</span>
-              <span class="sup-chip"><span class="dot"></span>Rashmi Ranjan (Site Vouchers)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions-row">
-          <a href="#" class="btn-portal-primary portal-launch-btn">
-            Open workspace <span class="arrow">→</span>
-          </a>
-          <button class="btn-fav" onclick="toggleFav(this)" title="Toggle Favorite">★</button>
-        </div>
-      </div>
-
-    </div>
+    </section>
 
   </main>
 
-  <!-- 4. MASTER EXECUTIVE FOOTER -->
-  <footer class="exec-footer">
-    <p>
-      <strong>BALSONS Heavy Lift & Shift</strong> • Enterprise Portal Ecosystem · JTRWF Khordha Base
-    </p>
-    <p style="font-style: italic; color: var(--super-cyan); margin: 4px 0; font-weight: 600;">
-      “Difficult We Do Easily, Impossible Takes Little Time...!”
-    </p>
-    <p style="font-size: 11px; margin: 4px 0 0 0;">
-      Authorized Access Only · Role Enforced: 1 Admin · 1 Area Manager · Max 3 Supervisors per Domain
-    </p>
+  <footer class="lx-foot">
+    <span><strong>BALSONS Heavy Lift &amp; Shift</strong> · JTRWF Project, Odisha</span>
+    <em>“Difficult We Do Easily, Impossible Takes Little Time...!”</em>
   </footer>
 
-  <!-- CONTROLLER SCRIPTS -->
-  <script>
-    // Theme Toggle
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      const next = current === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('beds_theme_preference', next);
-      const btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = next === 'light' ? '🌙 Dark' : '☀️ Light';
-    }
-    const savedTheme = localStorage.getItem('beds_theme_preference') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    const themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) themeBtn.textContent = savedTheme === 'light' ? '🌙 Dark' : '☀️ Light';
-
-    // Sign Out Handler
-    function handleLauncherSignOut() {
-      if (window.BalsonsPortalLogin && typeof window.BalsonsPortalLogin.logout === 'function') {
-        window.BalsonsPortalLogin.logout();
-      } else {
-        localStorage.removeItem('balsons_global_auth_session');
-        window.location.reload();
-      }
-    }
-
-    // Category Filter
-    let activeCategory = 'all';
-    function setCategory(cat, btn) {
-      activeCategory = cat;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      filterPortals();
-    }
-
-    // Live Search Filter
-    function filterPortals() {
-      const query = document.getElementById('portalSearch').value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.clean-portal-card');
-      let visibleCount = 0;
-
-      cards.forEach(card => {
-        const cat = card.getAttribute('data-category');
-        const text = (card.getAttribute('data-title') + ' ' + card.innerText).toLowerCase();
-        const matchesCat = (activeCategory === 'all' || cat === activeCategory);
-        const matchesQuery = query === '' || text.includes(query);
-
-        if (matchesCat && matchesQuery) {
-          card.style.display = 'flex';
-          visibleCount++;
-        } else {
-          card.style.display = 'none';
-        }
-      });
-
-      document.getElementById('portalCountText').textContent = `Showing ${visibleCount} of 9 applications`;
-    }
-
-    // Toggle Favorite star
-    function toggleFav(star) {
-      star.classList.toggle('active');
-    }
-
-    // Sync User Profile in Header
-    function updateHeaderUser() {
-      const chip = document.getElementById('headerUserBadge');
-      if (!chip) return;
-      // audit REV01: the name shown comes only from the signed-in session — never a hard-coded person
-      const s = window.BalsonsSecureAuth && window.BalsonsSecureAuth.getSession ? window.BalsonsSecureAuth.getSession() : null;
-      const u = (s && s.user) || (window.BalsonsSuperAdmin && window.BalsonsSuperAdmin.currentUser) || null;
-      const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      const menu = document.getElementById('menuUserFullName');
-      if (u && u.fullName) {
-        const icon = (u.isSuperAdmin || u.role === 'Super Administrator') ? '👑' : '👤';
-        chip.innerHTML = `${icon} <strong>${esc(String(u.fullName).split(' ')[0])}</strong> · ${esc(u.role || '')} <span style="font-size:10px; margin-left:2px;">▾</span>`;
-        if (menu) menu.textContent = `${u.fullName}${u.role ? ' (' + u.role + ')' : ''}`;
-      } else {
-        chip.innerHTML = `👤 <strong>Not signed in</strong> <span style="font-size:10px; margin-left:2px;">▾</span>`;
-        if (menu) menu.textContent = 'Not signed in';
-      }
-    }
-
-    // Ensure any stray simulator bar is obliterated from DOM
-    function obliterateSimulatorBars() {
-      ['sam-global-topbar', 'beds-enterprise-topbar', 'sam-gov-bar'].forEach(id => {
-        const el = document.getElementById(id) || document.querySelector('.' + id);
-        if (el) el.remove();
-      });
-    }
-
-    // GitHub Pages Multi-Repo Link Resolution
-    window.addEventListener('DOMContentLoaded', () => {
-      updateHeaderUser();
-      obliterateSimulatorBars();
-
-      // Super Admin Exclusive Access Enforcement for Centralized Portal
-      if (window.BalsonsSuperAdmin) {
-        const u = window.BalsonsSuperAdmin.getCurrentUser();
-        const isSuper = Boolean(u && (u.isSuperAdmin === true || u.role === 'Super Administrator'));
-        if (!isSuper) {
-          console.warn('Non-SuperAdmin accessed centralized launcher. Restricting view.');
-          const mainContent = document.querySelector('.workspace-main');
-          if (mainContent) {
-            mainContent.innerHTML = `
-              <div style="max-width: 640px; margin: 60px auto; padding: 32px; background: var(--super-card); border: 2px solid #ef4444; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(239,68,68,0.15);">
-                <div style="font-size: 48px; margin-bottom: 12px;">🚫</div>
-                <h2 style="color: #b91c1c; margin: 0 0 10px 0; font-size: 22px; font-weight: 800;">Super Administrator Authority Required</h2>
-                <p style="color: var(--beds-text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 24px;">
-                  The Centralised Portal is strictly reserved for the <strong>Master Super Administrator</strong>. Ordinary users and portal administrators must log in directly through their assigned portal.
-                </p>
-                <div style="padding: 12px; background: rgba(239,68,68,0.06); border-radius: 8px; font-size: 12.5px; color: var(--beds-charcoal-heading); margin-bottom: 24px;">
-                  Currently identified as: <strong>${u ? u.fullName : 'Guest'}</strong> (Role: ${u ? u.role : 'Unassigned'})
-                </div>
-                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                  <button onclick="handleLauncherSignOut()" style="padding: 10px 20px; background: #0097a7; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">
-                    👑 Sign In as Super Administrator
-                  </button>
-                  <a href="${u && u.assignedPortal ? ('BALSONS ' + u.assignedPortal.toUpperCase() + ' MANAGER/frontend/index.html') : 'BALSONS GATE ENTRY MANAGER/frontend/index.html'}" style="padding: 10px 20px; background: var(--super-bg); border: 1px solid var(--super-border); color: var(--beds-text-primary); border-radius: 8px; font-weight: 700; text-decoration: none;">
-                    Return to My Assigned Portal
-                  </a>
-                </div>
-              </div>
-            `;
-          }
-        }
-      }
-    
-
-      // audit REV01: GitHub-Pages-only link rewriting removed (V1 is served from one site; it pointed to folders that do not exist).
-    });
-  </script>
-
-  <!-- Core Security & Login Controller with Smart Role Dropdown -->
+  <!-- Core security, sign-in and document manager -->
   <script src="assets/js/beds-superadmin.js"></script>
   <script src="assets/js/balsons-docs-manager.js"></script>
   <script src="assets/js/beds-portal-login.js"></script>
+
   <script>
-    // Header Dropdowns Outside-Click Handler
-    document.addEventListener('click', function(e) {
-      if (!e.target.closest('#portalSwitcherWrap')) {
-        var w = document.getElementById('portalSwitcherWrap');
-        if (w) w.classList.remove('open');
+  /* Smart launcher: shows only the portals the signed-in user may open, remembers what was opened last,
+     keyboard shortcuts, live connection status. Access is still enforced by each portal's own server. */
+  (function () {
+    var ICON = {
+      gate: '<path d="M3 21V8l3-3 3 3v13M15 21V8l3-3 3 3v13"/><path d="M9 11h6M9 15h6"/>',
+      store: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+      safety: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+      hr: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.9 5.5 5.4"/>',
+      purchase: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.3h8.9a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/>',
+      operations: '<path d="M4 21V5l6-2v18M10 6h11M18 6v5"/><path d="M16.5 11h3l-.5 3h-2z"/><path d="M2 21h12"/>',
+      reports: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/>',
+      drive: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+    };
+    var PORTALS = [
+      { key: 'gate',       name: 'Gate Entry',       desc: 'Site access, gate passes and material clearance', href: 'BALSONS GATE ENTRY MANAGER/frontend/index.html', c: '#d97706', words: 'gate entry access visitor vehicle rgp nrgp pass' },
+      { key: 'store',      name: 'Store & Tools',    desc: 'Tool issue and return, lifting tackles, quarantine', href: 'BALSONS STORE MANAGER/frontend/index.html', c: '#7c3aed', words: 'store tools tackle inventory form 11 quarantine' },
+      { key: 'safety',     name: 'Safety & PTW',     desc: 'Permits to work, toolbox talks, inspections', href: 'BALSONS SAFETY MANAGER/frontend/index.html', c: '#dc2626', words: 'safety ptw permit hse tbt incident inspection' },
+      { key: 'hr',         name: 'HR & Payroll',     desc: 'Employees, attendance and payroll', href: 'BALSONS HR MANAGER/frontend/index.html', c: '#2563eb', words: 'hr payroll employee attendance wages leave' },
+      { key: 'purchase',   name: 'Purchase',         desc: 'Requisitions, quotations and purchase orders', href: 'BALSONS PURCHASE MANAGER/index.html', c: '#059669', words: 'purchase procurement vendor rfq po quote' },
+      { key: 'operations', name: 'Operations',       desc: 'Work packages, shift logs and crane use', href: 'BALSONS OPERATIONS MANAGER/index.html', c: '#0a8a99', words: 'operations work package shift crane rigging erection' },
+      { key: 'reports',    name: 'Reports & Sync',   desc: 'Cross-portal reports and audit dossier', href: 'BALSONS REPOTS PORTAL/index.html', c: '#475569', words: 'reports sync hub dossier analytics audit', adminOnly: true },
+      { key: 'drive',      name: 'Drive Storage',    desc: 'Project folders in Google Drive', href: '', external: true, c: '#ca8a04', words: 'drive google folders documents storage', adminOnly: true }
+    ];
+    var RECENT_KEY = 'balsons_launcher_recent_v1';
+    var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
+
+    function readRecent() { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function markOpened(key) { try { var r = readRecent(); r[key] = Date.now(); localStorage.setItem(RECENT_KEY, JSON.stringify(r)); } catch (e) {} }
+    function ago(t) {
+      var m = Math.round((Date.now() - t) / 60000);
+      if (m < 1) return 'just now';
+      if (m < 60) return m + ' min ago';
+      var h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+      var d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago';
+    }
+
+    function currentUser() {
+      var s = window.BalsonsSecureAuth && window.BalsonsSecureAuth.getSession ? window.BalsonsSecureAuth.getSession() : null;
+      var u = (s && s.user) || (window.BalsonsSuperAdmin && window.BalsonsSuperAdmin.getCurrentUser && window.BalsonsSuperAdmin.getCurrentUser()) || null;
+      return (u && !u.isGuest && u.fullName) ? u : null;
+    }
+    function isSuper(u) { return Boolean(u && (u.isSuperAdmin === true || u.role === 'Super Administrator')); }
+    function allowed(u, p) {
+      if (isSuper(u)) return true;
+      if (!u || p.adminOnly) return false;
+      var list = (u.permittedPortals || []).map(function (x) { return String(x).toLowerCase(); });
+      if (u.assignedPortal) list.push(String(u.assignedPortal).toLowerCase());
+      return list.indexOf('all') !== -1 || list.indexOf(p.key) !== -1;
+    }
+
+    function hrefFor(p) {
+      if (p.key === 'drive') return (window.BALSONS_CFG && BALSONS_CFG.folderUrl) ? BALSONS_CFG.folderUrl('ROOT') : 'https://drive.google.com/drive/my-drive';
+      return p.href;
+    }
+
+    var visible = [];
+    function render() {
+      var u = currentUser(), grid = document.getElementById('portalGrid'), recent = readRecent();
+      // Before sign-in the sign-in screen covers the page; show every portal behind it.
+      visible = PORTALS.filter(function (p) { return !u || allowed(u, p); });
+      var lastKey = null, lastT = 0;
+      visible.forEach(function (p) { if (recent[p.key] > lastT) { lastT = recent[p.key]; lastKey = p.key; } });
+      if (!visible.length) {
+        grid.innerHTML = '<div class="lx-empty">No portal is assigned to your account yet. Ask the Super Administrator to give you access.</div>';
+        document.getElementById('lxHint').style.display = 'none';
+        return;
       }
-      if (!e.target.closest('#userPillWrap')) {
-        var u = document.getElementById('userPillWrap');
-        if (u) u.classList.remove('open');
+      grid.innerHTML = visible.map(function (p, i) {
+        var ext = p.external ? ' target="_blank" rel="noopener"' : '';
+        var foot = p.key === lastKey ? '<span class="lx-badge">Last opened · ' + esc(ago(lastT)) + '</span>'
+                 : (recent[p.key] ? '<span>Opened ' + esc(ago(recent[p.key])) + '</span>' : '<span></span>');
+        return '<a class="lx-tile" style="--i:' + i + ';--c:' + p.c + '" href="' + esc(hrefFor(p)) + '"' + ext +
+          ' data-key="' + p.key + '" data-words="' + esc((p.name + ' ' + p.desc + ' ' + p.words).toLowerCase()) + '">' +
+          (i < 9 ? '<kbd>' + (i + 1) + '</kbd>' : '') +
+          '<span class="lx-tile-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[p.key] + '</svg></span>' +
+          '<span><h2>' + esc(p.name) + (p.external ? ' <span aria-hidden="true" style="font-size:12px;color:var(--lx-muted)">↗</span>' : '') + '</h2><p>' + esc(p.desc) + '</p></span>' +
+          '<span class="lx-tile-foot">' + foot + '<span class="lx-tile-go">Open →</span></span></a>';
+      }).join('');
+      grid.querySelectorAll('.lx-tile').forEach(function (a) { a.addEventListener('click', function () { markOpened(a.getAttribute('data-key')); }); });
+      document.getElementById('lxHint').innerHTML = '<span><kbd>1</kbd>–<kbd>' + Math.min(visible.length, 9) + '</kbd> open a portal</span><span><kbd>/</kbd> search</span><span><kbd>Enter</kbd> open the first match</span>';
+      filterPortals();
+    }
+
+    function filterPortals() {
+      var q = (document.getElementById('portalSearch').value || '').toLowerCase().trim(), shown = 0;
+      var grid = document.getElementById('portalGrid');
+      grid.querySelectorAll('.lx-tile').forEach(function (t) {
+        var ok = !q || q.split(/\s+/).every(function (w) { return t.getAttribute('data-words').indexOf(w) !== -1; });
+        t.classList.toggle('lx-hidden', !ok); if (ok) shown++;
+      });
+      var none = grid.querySelector('.lx-empty.lx-nomatch');
+      if (!shown && q) { if (!none) { none = document.createElement('div'); none.className = 'lx-empty lx-nomatch'; grid.appendChild(none); } none.textContent = 'No portal matches “' + q + '”.'; }
+      else if (none) none.remove();
+    }
+    window.filterPortals = filterPortals;
+
+    function greet() {
+      var u = currentUser(), h = new Date().getHours();
+      var part = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+      var first = u ? String(u.fullName).trim().split(/\s+/)[0] : '';
+      document.getElementById('lxGreeting').textContent = first ? part + ', ' + first : part;
+      var date = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('lxSubline').textContent = date + (u ? ' · ' + (u.role || '') : '');
+      document.getElementById('lxAvatar').textContent = first ? first.charAt(0).toUpperCase() : '?';
+      document.getElementById('lxUserShort').textContent = first || 'Sign in';
+      document.getElementById('menuUserFullName').textContent = u ? u.fullName : 'Not signed in';
+      document.getElementById('menuUserRole').textContent = u ? (u.role || '') : '';
+      document.getElementById('lxManageUsersBtn').style.display = isSuper(u) ? 'block' : 'none';
+    }
+    window.updateHeaderUser = greet;
+
+    function net() {
+      var on = navigator.onLine !== false;
+      document.getElementById('lxNetDot').classList.toggle('off', !on);
+      document.getElementById('lxNetText').textContent = on ? 'Online' : 'Offline';
+    }
+
+    var MOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    var SUN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      var b = document.getElementById('themeBtn'); if (b) b.innerHTML = t === 'dark' ? SUN : MOON;
+    }
+    window.toggleTheme = function () {
+      var next = (document.documentElement.getAttribute('data-theme') || 'light') === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('beds_theme_preference', next); } catch (e) {}
+      applyTheme(next);
+    };
+    var saved = 'light'; try { saved = localStorage.getItem('beds_theme_preference') || 'light'; } catch (e) {}
+    applyTheme(saved);
+
+    window.handleLauncherSignOut = function () {
+      if (window.BalsonsPortalLogin && typeof window.BalsonsPortalLogin.logout === 'function') window.BalsonsPortalLogin.logout();
+      else { try { localStorage.removeItem('balsons_global_auth_session'); } catch (e) {} window.location.reload(); }
+    };
+
+    document.addEventListener('keydown', function (e) {
+      if (document.getElementById('lxPortalsView').style.display === 'none') return;
+      if (document.getElementById('beds-portal-login-wrapper') && document.getElementById('beds-portal-login-wrapper').offsetParent !== null) return;
+      var inField = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+      var search = document.getElementById('portalSearch');
+      if (e.key === '/' && !inField) { e.preventDefault(); search.focus(); return; }
+      if (e.key === 'Escape' && e.target === search) { search.value = ''; filterPortals(); search.blur(); return; }
+      if (e.key === 'Enter' && e.target === search) {
+        var first = document.querySelector('#portalGrid .lx-tile:not(.lx-hidden)'); if (first) { e.preventDefault(); first.click(); } return;
+      }
+      if (!inField && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)) {
+        var tile = document.querySelectorAll('#portalGrid .lx-tile')[Number(e.key) - 1]; if (tile) { e.preventDefault(); tile.click(); }
       }
     });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#userPillWrap')) { var w = document.getElementById('userPillWrap'); if (w) w.classList.remove('open'); }
+    });
+
+    window.addEventListener('DOMContentLoaded', function () {
+      ['sam-global-topbar', 'beds-enterprise-topbar', 'sam-gov-bar'].forEach(function (id) {
+        var el = document.getElementById(id) || document.querySelector('.' + id); if (el) el.remove();
+      });
+      greet(); render(); net();
+      document.getElementById('portalSearch').addEventListener('input', filterPortals);
+      window.addEventListener('online', net); window.addEventListener('offline', net);
+      // Refresh "opened … ago" and the greeting when the tab comes back into view.
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { greet(); render(); } });
+    });
+  })();
   </script>
 
   <!-- ═══ USER MANAGEMENT MODALS (SUPER ADMIN) ═══ -->
@@ -1910,36 +670,20 @@
   </div>
 
   <script>
-    // Super Admin View Switcher (Portals vs User Console)
+    // Super Administrator: switch between the portal tiles and the user console
     function switchSuperAdminView(view) {
-      const tabPortals = document.getElementById('viewTabPortals');
-      const tabUsers = document.getElementById('viewTabUsers');
-      const userConsole = document.getElementById('superAdminUserConsole');
-      const toolbar = document.querySelector('.workspace-toolbar');
-      const quickShortcuts = document.querySelector('.quick-shortcuts-row');
-      const shortcutsHeader = document.querySelector('.section-header-row');
-      const portalGrid = document.querySelector('.portal-grid');
-      const portalCountBar = document.querySelector('.results-count-bar');
-
-      if (view === 'users') {
-        if (tabUsers) tabUsers.classList.add('active');
-        if (tabPortals) tabPortals.classList.remove('active');
+      var portals = document.getElementById('lxPortalsView'), consoleView = document.getElementById('lxConsoleView');
+      var userConsole = document.getElementById('superAdminUserConsole');
+      var u = window.BalsonsSuperAdmin && window.BalsonsSuperAdmin.getCurrentUser ? window.BalsonsSuperAdmin.getCurrentUser() : null;
+      var superUser = Boolean(u && (u.isSuperAdmin === true || u.role === 'Super Administrator'));
+      var w = document.getElementById('userPillWrap'); if (w) w.classList.remove('open');
+      if (view === 'users' && superUser) {
+        portals.style.display = 'none'; consoleView.style.display = 'block';
         if (userConsole) userConsole.style.display = 'block';
-        if (toolbar) toolbar.style.display = 'none';
-        if (quickShortcuts) quickShortcuts.style.display = 'none';
-        if (shortcutsHeader) shortcutsHeader.style.display = 'none';
-        if (portalGrid) portalGrid.style.display = 'none';
-        if (portalCountBar) portalCountBar.style.display = 'none';
         renderUserManagementTable();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        if (tabPortals) tabPortals.classList.add('active');
-        if (tabUsers) tabUsers.classList.remove('active');
-        if (userConsole) userConsole.style.display = 'none';
-        if (toolbar) toolbar.style.display = 'flex';
-        if (quickShortcuts) quickShortcuts.style.display = 'grid';
-        if (shortcutsHeader) shortcutsHeader.style.display = 'flex';
-        if (portalGrid) portalGrid.style.display = 'grid';
-        if (portalCountBar) portalCountBar.style.display = 'flex';
+        consoleView.style.display = 'none'; portals.style.display = 'block';
       }
     }
 
@@ -2215,6 +959,7 @@
       // The list refreshes from the server automatically.
     }
   </script>
+
 
 </body>
 </html>
